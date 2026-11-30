@@ -57,7 +57,7 @@ export function CalendarView() {
   const selectedInMonth = monthCells.includes(selectedDate);
 
   return (
-    <div className="mx-auto w-full max-w-xl space-y-6">
+    <div className="mx-auto w-full max-w-xl sm:max-w-xl space-y-5">
       <section aria-labelledby="attendance-history-heading">
         <p
           id="attendance-history-heading"
@@ -95,7 +95,7 @@ export function CalendarView() {
           </Link>
         </div>
 
-        <p className="text-[17px] font-semibold tracking-tight text-foreground">
+        <p className="text-[16px] font-semibold tracking-tight text-foreground">
           {selectedDateFormatter.format(parseDateKey(selectedDate))}
         </p>
 

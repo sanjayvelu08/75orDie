@@ -188,3 +188,37 @@ html.system {
 .nav-icon-active {
   filter: drop-shadow(0 0 7px color-mix(in srgb, var(--accent) 55%, transparent));
 }
+
+/* Mobile / PWA foundations ------------------------------------------ */
+
+/* Honour the system font size — allow the reader to zoom while keeping the app usable. */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Prevent page-level horizontal overflow on narrow / rotated screens. */
+body {
+  overflow-x: hidden;
+}
+
+/* iOS Safari: remove the 100vh overshoot so the bottom nav sits above the fold. */
+.ios-visual-viewport-height {
+  height: 100dvh;
+}
+
+/* iOS textarea autosize quirk: keep inputs from blowing up the layout. */
+input, textarea {
+  font-family: inherit;
+}
+
+/* iOS momentum scroll rubber-banding leaves a grey bar at the end of scrolling sections;
+   clip the overscroll glow on the page root while keeping scrollable children smooth. */
+html {
+  overscroll-behavior: none;
+}
+
+/* Standalone PWA on Android: status bar is black (theme_color #000000). Keep body flush
+   with the top edge so the header sits directly under the status bar, not under a browser bar. */
+.support-standalone .app-frame__header {
+  top: 0;
+}

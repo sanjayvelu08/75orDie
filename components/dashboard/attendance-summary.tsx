@@ -126,7 +126,7 @@ export function AttendanceSummary({ subjects, records }: AttendanceSummaryProps)
           />
         ) : null}
 
-        <div className="relative flex flex-col items-center gap-5 sm:flex-row sm:gap-5">
+        <div className="relative flex flex-col items-center gap-4 sm:flex-row sm:gap-5">
           <OverallRing percentage={overallPercentage} />
 
           <div className="hidden w-px self-stretch bg-border sm:block" />

@@ -115,11 +115,11 @@ export function ProfileView() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-3">
+    <div className="mx-auto w-full max-w-xl space-y-4">
       <Card className="relative overflow-hidden p-4">
         {preferences.theme === "spiderman" ? (
           <SpiderWeb
-            className="pointer-events-none absolute -right-14 -top-14 h-44 w-44 text-accent"
+            className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 text-accent"
             style={{ opacity: 0.08 }}
           />
         ) : null}

@@ -139,9 +139,9 @@ export function DashboardView() {
   };
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-6">
       <section aria-labelledby="timetable-heading">
-        <div className="mb-3 flex min-h-9 flex-wrap items-center justify-between gap-2">
+        <div className="mb-2.5 flex min-h-9 flex-wrap items-center justify-between gap-2">
           <h2
             id="timetable-heading"
             className="text-[15px] font-semibold tracking-tight text-foreground"

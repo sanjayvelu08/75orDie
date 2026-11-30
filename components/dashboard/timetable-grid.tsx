@@ -25,8 +25,8 @@ export function TimetableGrid({
   if (editing) {
     return (
       <div className="thin-scrollbar overflow-x-auto overscroll-x-contain">
-        <div className="min-w-[760px]">
-          <div className="grid grid-cols-[46px_repeat(8,minmax(86px,1fr))] gap-[5px]">
+        <div className="min-w-[720px]">
+          <div className="grid grid-cols-[44px_repeat(8,minmax(84px,1fr))] gap-[4px]">
             <div aria-hidden className="sticky left-0 z-10 bg-card" />
 
             {PERIODS.map((period) => (
@@ -57,7 +57,7 @@ export function TimetableGrid({
                         }
                         aria-label={`${day.label} period ${period}`}
                         className={cn(
-                          "h-[54px] w-full min-w-0 cursor-pointer appearance-none rounded-lg border py-0 pl-1.5 pr-5 text-left text-[10.5px] font-medium leading-tight outline-none transition-colors focus-visible:border-accent",
+                          "h-[50px] w-full min-w-0 cursor-pointer appearance-none rounded-lg border py-0 pl-1.5 pr-5 text-left text-[10.5px] font-medium leading-tight outline-none transition-colors focus-visible:border-accent",
                           subject
                             ? "border-accent/40 bg-accent/10 text-foreground"
                             : "border-border bg-elevated text-muted hover:border-accent/35"
@@ -87,8 +87,8 @@ export function TimetableGrid({
 
   return (
     <div className="thin-scrollbar overflow-x-auto overscroll-x-contain">
-      <div className="min-w-[760px] overflow-hidden rounded-xl border border-border">
-        <div className="grid grid-cols-[64px_repeat(8,minmax(84px,1fr))]">
+      <div className="min-w-[690px] overflow-hidden rounded-xl border border-border">
+        <div className="grid grid-cols-[60px_repeat(8,minmax(82px,1fr))]">
           <div className="sticky left-0 z-10 flex items-center border-b border-border bg-card px-3 py-2.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-muted">
             Day
           </div>
@@ -124,7 +124,7 @@ export function TimetableGrid({
                     <div
                       key={key}
                       className={cn(
-                        "flex min-h-[44px] items-center border-l border-border px-3 py-3",
+                        "flex min-h-[42px] items-center border-l border-border px-3 py-3",
                         !isLastRow && "border-b"
                       )}
                     >
