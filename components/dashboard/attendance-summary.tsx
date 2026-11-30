@@ -200,7 +200,7 @@ export function AttendanceSummary({ subjects, records }: AttendanceSummaryProps)
                       className="shrink-0 text-[11px] font-medium leading-tight"
                       style={{ color }}
                     >
-                      Need {recoveryClasses} classes
+                      Need {recoveryClasses}
                     </p>
                   ) : null}
                 </div>
