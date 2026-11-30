@@ -14,10 +14,10 @@ export const ATTENDANCE_TARGET = 75;
 export const ATTENDANCE_WARNING_THRESHOLD = 65;
 
 /**
- * One normal red for every attendance value below 75%.
+ * One soft muted coral red for every attendance value below 75%.
  * Warning (65–74.99%) and Critical (<65%) intentionally share this shade.
  */
-export const ATTENDANCE_ALERT_COLOR = "#E66B6B";
+export const ATTENDANCE_ALERT_COLOR = "#D77B7B";
 
 /** Kept as named shades so every call site resolves to the same single red. */
 export const ATTENDANCE_WARNING_COLORS = {
