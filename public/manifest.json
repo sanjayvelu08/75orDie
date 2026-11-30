@@ -7,7 +7,7 @@
   "display": "standalone",
   "orientation": "portrait",
   "scope": "/",
-  "start_url": "?utm_source=home screen",
+  "start_url": "/",
   "background_color": "#000000",
   "theme_color": "#000000",
   "categories": ["education", "productivity"],
