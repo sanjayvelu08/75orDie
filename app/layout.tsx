@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#090f0c",
+  themeColor: "#080a09",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -60,7 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
  * Runs after ThemeScript so the resolved appearance (emerald / dark / system) is known.
  */
 function StatusBarScript() {
-  const STATUS_BAR_SCRIPT = `(function(){function apply(){var meta=document.getElementById("75ordie-theme-color");if(!meta){meta=document.createElement("meta");meta.id="75ordie-theme-color";meta.setAttribute("name","theme-color");document.head.appendChild(meta);}var root=document.documentElement;var emerald=root.classList.contains("emerald");var dark=root.classList.contains("dark")||window.matchMedia("(prefers-color-scheme: dark)").matches;meta.content=emerald?"#090F0C":(dark?"#000000":"#ffffff");if(window.navigator&&window.navigator.userAgentData&&window.navigator.userAgentData.mobile===true){try{if(window.navigator.userAgentData.platform==="Android"){document.body.classList.add("support-standalone");}}catch(e){}}if(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches){document.body.classList.add("support-standalone");}}if(window.matchMedia&&window.matchMedia("(prefers-color-scheme)").addEventListener){window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",apply);window.matchMedia("(prefers-color-scheme: light)").addEventListener("change",apply);}apply();})();`;
+  const STATUS_BAR_SCRIPT = `(function(){function apply(){var meta=document.getElementById("75ordie-theme-color");if(!meta){meta=document.createElement("meta");meta.id="75ordie-theme-color";meta.setAttribute("name","theme-color");document.head.appendChild(meta);}var root=document.documentElement;var emerald=root.classList.contains("emerald");var dark=root.classList.contains("dark")||window.matchMedia("(prefers-color-scheme: dark)").matches;meta.content=emerald?"#080A09":(dark?"#000000":"#ffffff");if(window.navigator&&window.navigator.userAgentData&&window.navigator.userAgentData.mobile===true){try{if(window.navigator.userAgentData.platform==="Android"){document.body.classList.add("support-standalone");}}catch(e){}}if(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches){document.body.classList.add("support-standalone");}}if(window.matchMedia&&window.matchMedia("(prefers-color-scheme)").addEventListener){window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",apply);window.matchMedia("(prefers-color-scheme: light)").addEventListener("change",apply);}apply();})();`;
 
   return <script dangerouslySetInnerHTML={{ __html: STATUS_BAR_SCRIPT }} />;
 }

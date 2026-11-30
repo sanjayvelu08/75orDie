@@ -32,20 +32,25 @@ html.dark {
   --logo-check: #000000;
 }
 
-/* Emerald Noir (default): deep forest-black surfaces, clean borders, one emerald accent. */
+/* Emerald Noir (default): black-first surfaces with a light green accent. */
 html.emerald {
-  --background: #090f0c;
-  --nav: #090f0c;
-  --card: #131d18;
-  --elevated: #19251f;
-  --foreground: #eff7f1;
-  --muted: #9bafa2;
-  --accent: #6dbb91;
-  --accent-foreground: #06110c;
-  --border: #24352b;
-  --danger: #fca5a5;
-  --success: #6dbb91;
-  --logo-check: #06110c;
+  --background: #080a09;
+  --nav: #080a09;
+  --card: #111411;
+  --elevated: #151915;
+  --foreground: #f1f3f1;
+  --muted: #a6aea7;
+  --accent: #83d6a5;
+  --accent-foreground: #080a09;
+  --border: #202520;
+  --danger: #e66b6b;
+  --success: #83d6a5;
+  --logo-check: #080a09;
+}
+
+/* Keep the active nav icon flat on this theme — no glow. */
+html.emerald .nav-icon-active {
+  filter: none;
 }
 
 /* System theme forces the original blue accent for the (75) wordmark, independent of OS light/dark. */

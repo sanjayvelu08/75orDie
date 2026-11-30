@@ -13,19 +13,17 @@ export const ATTENDANCE_TARGET = 75;
 /** Below this value attendance is critical; between it and the target it is a warning. */
 export const ATTENDANCE_WARNING_THRESHOLD = 65;
 
-/** Warning colours are fixed for every theme. */
+/**
+ * One normal red for every attendance value below 75%.
+ * Warning (65–74.99%) and Critical (<65%) intentionally share this shade.
+ */
+export const ATTENDANCE_ALERT_COLOR = "#E66B6B";
+
+/** Kept as named shades so every call site resolves to the same single red. */
 export const ATTENDANCE_WARNING_COLORS = {
-  /** 65% to below 75%. */
-  light: "#FCA5A5",
-  /** Below 65% used for fills, bars and the overall ring stroke. */
-  dark: "#991B1B",
-  /**
-   * Readable text tone for the critical band.
-   * #991B1B is only ~1.7:1 against the dark card surfaces, so text, labels and
-   * the ring number use this lighter shade of the same dark red while every
-   * fill keeps the mandated #991B1B.
-   */
-  darkText: "#F87171",
+  light: ATTENDANCE_ALERT_COLOR,
+  dark: ATTENDANCE_ALERT_COLOR,
+  darkText: ATTENDANCE_ALERT_COLOR,
 } as const;
 
 export type AttendanceTone = "healthy" | "warning" | "critical" | "none";
@@ -124,27 +122,14 @@ export function getAttendanceColor(percentage: number | null): string {
     case "healthy":
       return "var(--accent)";
     case "warning":
-      return ATTENDANCE_WARNING_COLORS.light;
     case "critical":
-      return ATTENDANCE_WARNING_COLORS.dark;
+      return ATTENDANCE_ALERT_COLOR;
     default:
       return "var(--muted)";
   }
 }
 
-/**
- * CSS colour for attendance text (percentage figures, recovery labels).
- * Same bands as the fill, but critical uses the readable text shade.
- */
+/** CSS colour for attendance text. Matches the fill colour for every band. */
 export function getAttendanceTextColor(percentage: number | null): string {
-  switch (getAttendanceTone(percentage)) {
-    case "healthy":
-      return "var(--accent)";
-    case "warning":
-      return ATTENDANCE_WARNING_COLORS.light;
-    case "critical":
-      return ATTENDANCE_WARNING_COLORS.darkText;
-    default:
-      return "var(--muted)";
-  }
+  return getAttendanceColor(percentage);
 }
