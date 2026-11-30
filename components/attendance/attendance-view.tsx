@@ -21,6 +21,23 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
   year: "numeric",
 });
 
+/**
+ * Shell shown while the client resolves the selected date. Also used as the
+ * Suspense fallback so the prerendered HTML is never blank.
+ */
+export function AttendanceSkeleton() {
+  return (
+    <div className="mx-auto w-full max-w-3xl space-y-4" aria-busy="true">
+      <div className="h-10 w-48 animate-pulse rounded-xl bg-elevated" />
+      <div className="h-8 w-full max-w-sm animate-pulse rounded-lg bg-elevated" />
+      <div className="space-y-2">
+        <div className="h-24 animate-pulse rounded-2xl bg-card" />
+        <div className="h-24 animate-pulse rounded-2xl bg-card" />
+      </div>
+    </div>
+  );
+}
+
 export function AttendanceView() {
   const {
     subjects,
@@ -48,16 +65,7 @@ export function AttendanceView() {
   }, [urlDate]);
 
   if (!dateKey) {
-    return (
-      <div className="mx-auto w-full max-w-3xl space-y-4" aria-busy="true">
-        <div className="h-10 w-48 animate-pulse rounded-xl bg-elevated" />
-        <div className="h-8 w-full max-w-sm animate-pulse rounded-lg bg-elevated" />
-        <div className="space-y-2">
-          <div className="h-24 animate-pulse rounded-2xl bg-card" />
-          <div className="h-24 animate-pulse rounded-2xl bg-card" />
-        </div>
-      </div>
-    );
+    return <AttendanceSkeleton />;
   }
 
   const record = findRecord(records, dateKey);
