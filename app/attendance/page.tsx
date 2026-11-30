@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 
-import { AttendanceView } from "@/components/attendance/attendance-view";
+import { AttendanceSkeleton, AttendanceView } from "@/components/attendance/attendance-view";
 
 /**
  * Statically rendered shell: the date comes from the URL on the client, so
@@ -8,7 +8,7 @@ import { AttendanceView } from "@/components/attendance/attendance-view";
  */
 export default function AttendancePage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<AttendanceSkeleton />}>
       <AttendanceView />
     </Suspense>
   );
