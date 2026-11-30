@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, CalendarDays, CheckCircle2, XCircle } from "lucide-react";
+import { BookOpen, CalendarDays, CalendarX, ClipboardCheck } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
 import { summarizeBySubject, summarizeOverall } from "@/lib/attendance";
@@ -68,6 +68,9 @@ function OverallRing({ percentage }: { percentage: number | null }) {
 export function AttendanceSummary({ subjects, records }: AttendanceSummaryProps) {
   const overall = summarizeOverall(records);
   const subjectSummaries = summarizeBySubject(subjects, records);
+  const overallTone = getAttendanceTone(overall.percentage);
+  const overallStatus =
+    overallTone === "none" ? null : getAttendanceStatusLabel(overall.percentage);
 
   const stats = [
     {
@@ -79,25 +82,36 @@ export function AttendanceSummary({ subjects, records }: AttendanceSummaryProps)
     {
       label: "Attended",
       value: overall.attended,
-      icon: CheckCircle2,
+      icon: ClipboardCheck,
       iconClassName: "text-accent",
     },
     {
       label: "Absent",
       value: overall.absent,
-      icon: XCircle,
+      icon: CalendarX,
       iconClassName: "text-danger",
     },
   ];
 
   return (
     <section aria-labelledby="attendance-summary-heading">
-      <h2
-        id="attendance-summary-heading"
-        className="mb-2.5 text-[15px] font-semibold tracking-tight text-foreground"
-      >
-        Attendance Summary
-      </h2>
+      <div className="mb-2.5 flex items-center justify-between gap-3">
+        <h2
+          id="attendance-summary-heading"
+          className="text-[15px] font-semibold tracking-tight text-foreground"
+        >
+          Attendance Summary
+        </h2>
+
+        {overallStatus ? (
+          <p
+            className="shrink-0 text-[12px] font-medium leading-tight"
+            style={{ color: getAttendanceColor(overall.percentage) }}
+          >
+            {overallStatus}
+          </p>
+        ) : null}
+      </div>
 
       <Card className="px-4 py-5 sm:px-5">
         <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-5">
@@ -131,7 +145,6 @@ export function AttendanceSummary({ subjects, records }: AttendanceSummaryProps)
           {subjectSummaries.map((summary) => {
             const color = getAttendanceColor(summary.percentage);
             const tone = getAttendanceTone(summary.percentage);
-            const statusLabel = getAttendanceStatusLabel(summary.percentage);
             const safeBunks = calculateSafeBunks(summary.attended, summary.total);
             const recoveryClasses = calculateRecoveryClasses(summary.attended, summary.total);
             const showSafe = tone === "healthy";
@@ -178,20 +191,16 @@ export function AttendanceSummary({ subjects, records }: AttendanceSummaryProps)
                     Attended {summary.attended} · Total {summary.total}
                   </p>
 
-                  {tone !== "none" ? (
-                    <p className="flex shrink-0 items-center gap-1.5 text-[11px] leading-tight">
-                      <span className="font-medium" style={{ color }}>
-                        {statusLabel}
-                      </span>
-                      <span aria-hidden className="text-muted">
-                        ·
-                      </span>
-                      {showSafe ? <span className="text-muted">Safe {safeBunks}</span> : null}
-                      {showRecovery ? (
-                        <span className="font-medium" style={{ color }}>
-                          Need {recoveryClasses} classes
-                        </span>
-                      ) : null}
+                  {showSafe ? (
+                    <p className="shrink-0 text-[11px] leading-tight text-muted">Safe {safeBunks}</p>
+                  ) : null}
+
+                  {showRecovery ? (
+                    <p
+                      className="shrink-0 text-[11px] font-medium leading-tight"
+                      style={{ color }}
+                    >
+                      Need {recoveryClasses} classes
                     </p>
                   ) : null}
                 </div>
