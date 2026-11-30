@@ -6,7 +6,7 @@
  * read/write PostgreSQL without touching any UI component.
  */
 
-export type ThemePreference = "dark" | "spiderman" | "system";
+export type ThemePreference = "emerald" | "dark" | "system";
 
 export type Weekday = "Mon" | "Tue" | "Wed" | "Thu" | "Fri";
 

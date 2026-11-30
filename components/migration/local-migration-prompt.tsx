@@ -8,6 +8,7 @@ import { Modal } from "@/components/ui/modal";
 import { useToast } from "@/components/ui/toast";
 import { useApp } from "@/hooks/use-app";
 import { useAuth } from "@/lib/auth-hooks";
+import { DEFAULT_THEME } from "@/lib/theme";
 import type {
   CloudDataSummary,
   ConflictStrategy,
@@ -199,7 +200,9 @@ export function LocalMigrationPrompt() {
     localSummary.notificationsCount > 0
       ? `${localSummary.notificationsCount} ${pluralize(localSummary.notificationsCount, "notification")}`
       : null,
-    localSummary.theme !== "dark" ? `Theme preference: ${localSummary.theme}` : null,
+    localSummary.theme !== DEFAULT_THEME
+      ? `Theme preference: ${localSummary.theme}`
+      : null,
   ].filter((item): item is string => Boolean(item));
 
   const title =

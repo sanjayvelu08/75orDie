@@ -4,6 +4,7 @@ import { bumpStudentSyncState } from "@/lib/app-data-server";
 import prisma from "@/lib/prisma-client";
 import { verifySameOrigin } from "@/lib/request-security";
 import { getAuthenticatedContext } from "@/lib/server-session";
+import { DEFAULT_THEME } from "@/lib/theme";
 import { profileUpdateSchema } from "@/lib/validation/profile";
 
 function serializeStudent(student: {
@@ -105,7 +106,7 @@ export async function PATCH(request: NextRequest) {
                 name,
                 department,
                 preferences: {
-                  create: { theme: "dark" },
+                  create: { theme: DEFAULT_THEME },
                 },
               },
             });

@@ -3,7 +3,7 @@ import { Prisma } from "@prisma/client";
 import { APP_DATA_VERSION } from "@/lib/constants";
 import prisma, { withDbRetry } from "@/lib/prisma-client";
 import type { SyncMetadata } from "@/lib/sync-types";
-import { normalizeThemePreference } from "@/lib/theme";
+import { DEFAULT_THEME, normalizeThemePreference } from "@/lib/theme";
 import type {
   AppData,
   AppNotification,
@@ -367,7 +367,7 @@ function parseAppDataRows(rows: Array<{ payload: string }>): {
       })
     ),
     preferences: {
-      theme: normalizeThemePreference(parsed.theme, "dark"),
+      theme: normalizeThemePreference(parsed.theme, DEFAULT_THEME),
     },
   };
 

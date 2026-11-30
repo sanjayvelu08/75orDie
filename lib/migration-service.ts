@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import type { Prisma, PrismaClient } from "@prisma/client";
 
 import prisma from "@/lib/prisma-client";
-import { normalizeThemePreference } from "@/lib/theme";
+import { DEFAULT_THEME, normalizeThemePreference } from "@/lib/theme";
 import {
   hasMeaningfulLocalData,
   parseTimetableCellKey,
@@ -140,7 +140,7 @@ async function inspectCloudAndConflicts(
   const attendanceRecords = student.records;
   const notifications = student.notifications;
 
-  const cloudTheme = normalizeThemePreference(student.preferences?.theme, "dark");
+  const cloudTheme = normalizeThemePreference(student.preferences?.theme, DEFAULT_THEME);
   const periodsCount = attendanceRecords.reduce((sum, r) => sum + r.periods.length, 0);
 
   const cloudSummary: CloudDataSummary = {
@@ -644,7 +644,7 @@ export async function executeLocalMigration(params: {
           data: {
             studentId,
             theme: normalized.preferences.theme,
-            themeCustomized: normalized.preferences.theme !== "dark",
+            themeCustomized: normalized.preferences.theme !== DEFAULT_THEME,
           },
         });
         counts.preferencesUpdated = true;

@@ -4,6 +4,7 @@ import { nextCookies } from "better-auth/next-js";
 
 import { sendPasswordResetEmail } from "@/lib/email";
 import prisma from "@/lib/prisma-client";
+import { DEFAULT_THEME } from "@/lib/theme";
 
 function resolveBaseURL(): string {
   const configured =
@@ -134,7 +135,7 @@ function createAuthInstance() {
                 department: "",
                 preferences: {
                   create: {
-                    theme: "dark",
+                    theme: DEFAULT_THEME,
                   },
                 },
               },

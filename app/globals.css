@@ -32,32 +32,20 @@ html.dark {
   --logo-check: #000000;
 }
 
-/* Spider-Man: red, black and white only. */
-html.spiderman {
-  --background: #030303;
-  --nav: #080607;
-  --card: #120f10;
-  --elevated: #1b1617;
-  --foreground: #ffffff;
-  --muted: #a49c9d;
-  --accent: #e62429;
-  --accent-foreground: #ffffff;
-  --border: #332225;
-  --danger: #ff5f5f;
-  --success: #ffffff;
-  --logo-check: #ffffff;
-}
-
-html.spiderman body {
-  background-image:
-    radial-gradient(900px 480px at 50% -8%, rgba(230, 36, 41, 0.13), transparent 72%),
-    radial-gradient(640px 340px at 100% 100%, rgba(230, 36, 41, 0.06), transparent 70%);
-  background-repeat: no-repeat;
-  background-attachment: fixed;
-}
-
-html.spiderman ::selection {
-  background-color: rgba(230, 36, 41, 0.32);
+/* Emerald Noir (default): deep forest-black surfaces, clean borders, one emerald accent. */
+html.emerald {
+  --background: #090f0c;
+  --nav: #090f0c;
+  --card: #131d18;
+  --elevated: #19251f;
+  --foreground: #eff7f1;
+  --muted: #9bafa2;
+  --accent: #6dbb91;
+  --accent-foreground: #06110c;
+  --border: #24352b;
+  --danger: #fca5a5;
+  --success: #6dbb91;
+  --logo-check: #06110c;
 }
 
 /* System theme forces the original blue accent for the (75) wordmark, independent of OS light/dark. */

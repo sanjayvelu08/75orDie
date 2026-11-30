@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 
 import { getAuth } from "@/lib/auth";
 import prisma, { withDbRetry } from "@/lib/prisma-client";
+import { DEFAULT_THEME } from "@/lib/theme";
 
 export interface AuthenticatedContext {
   user: {
@@ -49,7 +50,7 @@ export async function ensureStudentForUser(userId: string) {
         department: "",
         preferences: {
           create: {
-            theme: "dark",
+            theme: DEFAULT_THEME,
           },
         },
       },
