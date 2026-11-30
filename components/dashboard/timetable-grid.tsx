@@ -59,8 +59,8 @@ export function TimetableGrid({
                         className={cn(
                           "h-[50px] w-full min-w-0 cursor-pointer appearance-none rounded-lg border py-0 pl-1.5 pr-5 text-left text-[10.5px] font-medium leading-tight outline-none transition-colors focus-visible:border-accent",
                           subject
-                            ? "border-accent/40 bg-accent/10 text-foreground"
-                            : "border-border bg-elevated text-muted hover:border-accent/35"
+                            ? "border-border bg-elevated text-foreground"
+                            : "border-border bg-transparent text-muted hover:border-accent/35"
                         )}
                       >
                         <option value="">—</option>
