@@ -55,6 +55,8 @@ export interface AppContextValue {
   /** Restores the last saved grid after cancelling edit mode. */
   cancelTimetableEdit: () => Promise<boolean>;
   addPeriod: (dateKey: string, subjectId: string) => boolean;
+  /** Period ids with a save in flight; drives the per-card saving indicator. */
+  savingPeriodIds: ReadonlySet<string>;
   setPeriodStatus: (dateKey: string, periodId: string, status: AttendanceStatus) => void;
   deletePeriod: (dateKey: string, periodId: string) => void;
   changePeriodSubject: (dateKey: string, periodId: string, subjectId: string) => void;

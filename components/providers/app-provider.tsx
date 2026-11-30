@@ -104,6 +104,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [syncMetadata, setSyncMetadata] = useState<SyncMetadata>(EMPTY_SYNC_METADATA);
   const [syncConflict, setSyncConflict] = useState<SyncConflictInfo | null>(null);
   const [pendingMutations, setPendingMutations] = useState(0);
+  const [savingPeriodIds, setSavingPeriodIds] = useState<ReadonlySet<string>>(
+    () => new Set<string>()
+  );
 
   const latestDataRef = useRef<AppData>(data);
   latestDataRef.current = data;
@@ -125,6 +128,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const attendanceGenRef = useRef(0);
   const preferencesGenRef = useRef(0);
   const periodIdMapRef = useRef(new Map<string, string>());
+  const savingPeriodIdsRef = useRef(new Set<string>());
   const reminderKeysSentRef = useRef(new Set<string>());
 
   useEffect(() => {
@@ -163,6 +167,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       pollAbortRef.current?.abort();
       clearPollTimer();
       periodIdMapRef.current.clear();
+      savingPeriodIdsRef.current.clear();
+      setSavingPeriodIds(new Set<string>());
       reminderKeysSentRef.current.clear();
       syncMetaRef.current = EMPTY_SYNC_METADATA;
       retryBackoffMsRef.current = SYNC_POLL_INTERVAL_MS;
@@ -1692,6 +1698,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     ]
   );
 
+  const markPeriodSaving = useCallback((periodId: string) => {
+    savingPeriodIdsRef.current.add(periodId);
+    setSavingPeriodIds(new Set(savingPeriodIdsRef.current));
+  }, []);
+
+  const clearPeriodSaving = useCallback((periodId: string) => {
+    savingPeriodIdsRef.current.delete(periodId);
+    setSavingPeriodIds(new Set(savingPeriodIdsRef.current));
+  }, []);
+
   const setPeriodStatus = useCallback(
     (dateKey: string, periodId: string, status: AttendanceStatus) => {
       if (!isNavigatorOnline()) {
@@ -1699,6 +1715,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
         toast("You are offline. Attendance change was not saved.", "error");
         return;
       }
+
+      // A save for this period is already in flight: ignore repeat taps so the
+      // same row is never patched twice from rapid taps.
+      const resolvedId = periodIdMapRef.current.get(periodId) ?? periodId;
+      if (savingPeriodIdsRef.current.has(resolvedId)) return;
 
       const myGen = ++attendanceGenRef.current;
       const previousAttendance = latestDataRef.current.attendance;
@@ -1710,18 +1731,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
         ),
       }));
 
-      void enqueueMutation(() =>
-        mutatePeriod(
-          dateKey,
-          periodId,
-          myGen,
-          previousAttendance,
-          { status },
-          "Unable to save attendance status."
-        )
-      );
+      markPeriodSaving(resolvedId);
+      void enqueueMutation(async () => {
+        try {
+          await mutatePeriod(
+            dateKey,
+            periodId,
+            myGen,
+            previousAttendance,
+            { status },
+            "Unable to save attendance status."
+          );
+        } finally {
+          clearPeriodSaving(resolvedId);
+        }
+      });
     },
-    [enqueueMutation, mutatePeriod, toast]
+    [clearPeriodSaving, enqueueMutation, markPeriodSaving, mutatePeriod, toast]
   );
 
   const changePeriodSubject = useCallback(
@@ -1735,6 +1761,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         return;
       }
 
+      const resolvedId = periodIdMapRef.current.get(periodId) ?? periodId;
+      if (savingPeriodIdsRef.current.has(resolvedId)) return;
+
       const myGen = ++attendanceGenRef.current;
       const previousAttendance = latestDataRef.current.attendance;
 
@@ -1747,18 +1776,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
         ),
       }));
 
-      void enqueueMutation(() =>
-        mutatePeriod(
-          dateKey,
-          periodId,
-          myGen,
-          previousAttendance,
-          { subjectId },
-          "Unable to change period subject."
-        )
-      );
+      markPeriodSaving(resolvedId);
+      void enqueueMutation(async () => {
+        try {
+          await mutatePeriod(
+            dateKey,
+            periodId,
+            myGen,
+            previousAttendance,
+            { subjectId },
+            "Unable to change period subject."
+          );
+        } finally {
+          clearPeriodSaving(resolvedId);
+        }
+      });
     },
-    [enqueueMutation, mutatePeriod, toast]
+    [clearPeriodSaving, enqueueMutation, markPeriodSaving, mutatePeriod, toast]
   );
 
   const deletePeriod = useCallback(
@@ -2160,6 +2194,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       saveTimetable,
       cancelTimetableEdit,
       addPeriod,
+      savingPeriodIds,
       setPeriodStatus,
       deletePeriod,
       changePeriodSubject,
@@ -2189,6 +2224,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       saveTimetable,
       cancelTimetableEdit,
       addPeriod,
+      savingPeriodIds,
       setPeriodStatus,
       deletePeriod,
       changePeriodSubject,

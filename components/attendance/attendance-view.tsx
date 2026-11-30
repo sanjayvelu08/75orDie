@@ -1,7 +1,7 @@
 "use client";
 
 import { CalendarDays } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { ChangeSubjectDialog } from "@/components/attendance/change-subject-dialog";
@@ -10,7 +10,7 @@ import { useToast } from "@/components/ui/toast";
 import { useApp } from "@/hooks/use-app";
 import { findRecord } from "@/lib/attendance";
 import { MAX_PERIODS_PER_DAY } from "@/lib/constants";
-import { isValidDateKey, parseDateKey } from "@/lib/date";
+import { isValidDateKey, parseDateKey, todayKey } from "@/lib/date";
 import { cn } from "@/lib/utils";
 import type { PeriodAttendance, Subject } from "@/types";
 
@@ -21,11 +21,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
   year: "numeric",
 });
 
-interface AttendanceViewProps {
-  initialDate: string;
-}
-
-export function AttendanceView({ initialDate }: AttendanceViewProps) {
+export function AttendanceView() {
   const {
     subjects,
     records,
@@ -33,16 +29,36 @@ export function AttendanceView({ initialDate }: AttendanceViewProps) {
     setPeriodStatus,
     deletePeriod,
     changePeriodSubject,
+    savingPeriodIds,
   } = useApp();
   const { toast } = useToast();
   const router = useRouter();
+  const searchParams = useSearchParams();
 
-  const [dateKey, setDateKey] = useState(initialDate);
+  const requestedDate = searchParams.get("date");
+  const urlDate = requestedDate && isValidDateKey(requestedDate) ? requestedDate : null;
+
+  const [dateKey, setDateKey] = useState<string | null>(null);
   const [changeTarget, setChangeTarget] = useState<PeriodAttendance | null>(null);
 
+  // Resolved after mount so the static shell never mismatches between the
+  // server's timezone and the device's, and the tab opens without a fetch.
   useEffect(() => {
-    setDateKey(initialDate);
-  }, [initialDate]);
+    setDateKey(urlDate ?? todayKey());
+  }, [urlDate]);
+
+  if (!dateKey) {
+    return (
+      <div className="mx-auto w-full max-w-3xl space-y-4" aria-busy="true">
+        <div className="h-10 w-48 animate-pulse rounded-xl bg-elevated" />
+        <div className="h-8 w-full max-w-sm animate-pulse rounded-lg bg-elevated" />
+        <div className="space-y-2">
+          <div className="h-24 animate-pulse rounded-2xl bg-card" />
+          <div className="h-24 animate-pulse rounded-2xl bg-card" />
+        </div>
+      </div>
+    );
+  }
 
   const record = findRecord(records, dateKey);
   const periods = record?.periods ?? [];
@@ -131,6 +147,7 @@ export function AttendanceView({ initialDate }: AttendanceViewProps) {
             <PeriodCard
               key={period.id}
               period={period}
+              saving={savingPeriodIds.has(period.id)}
               onStatusChange={(status) => setPeriodStatus(dateKey, period.id, status)}
               onDelete={() => deletePeriod(dateKey, period.id)}
               onChangeSubject={() => setChangeTarget(period)}
