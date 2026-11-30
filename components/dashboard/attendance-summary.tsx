@@ -1,12 +1,22 @@
 "use client";
 
 import { BookOpen, CalendarDays, CheckCircle2, XCircle } from "lucide-react";
+import type { CSSProperties } from "react";
 
-import { SpiderWeb } from "@/components/brand/spider-web";
 import { Card } from "@/components/ui/card";
 import { useApp } from "@/hooks/use-app";
 import { summarizeBySubject, summarizeOverall } from "@/lib/attendance";
-import { formatPercentage } from "@/lib/utils";
+import {
+  ATTENDANCE_WARNING_COLORS,
+  calculateRecoveryClasses,
+  calculateSafeBunks,
+  getAttendanceColor,
+  getAttendanceStatusLabel,
+  getAttendanceTextColor,
+  getAttendanceTone,
+  type AttendanceTone,
+} from "@/lib/attendance-metrics";
+import { cn } from "@/lib/utils";
 import type { AttendanceRecord, Subject } from "@/types";
 
 interface AttendanceSummaryProps {
@@ -17,32 +27,57 @@ interface AttendanceSummaryProps {
 const RING_RADIUS = 50;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
-function clampPercentage(value: number): number {
-  return Math.min(100, Math.max(0, value));
+/** Chips carry the status word; critical uses a solid dark-red plate with light text. */
+const STATUS_CHIP_STYLES: Record<Exclude<AttendanceTone, "none">, CSSProperties> = {
+  healthy: {
+    color: "var(--accent)",
+    borderColor: "var(--accent)",
+    backgroundColor: "color-mix(in srgb, var(--accent) 12%, transparent)",
+  },
+  warning: {
+    color: ATTENDANCE_WARNING_COLORS.light,
+    borderColor: ATTENDANCE_WARNING_COLORS.light,
+    backgroundColor: `color-mix(in srgb, ${ATTENDANCE_WARNING_COLORS.light} 14%, transparent)`,
+  },
+  critical: {
+    color: "#FEF2F2",
+    borderColor: ATTENDANCE_WARNING_COLORS.dark,
+    backgroundColor: ATTENDANCE_WARNING_COLORS.dark,
+  },
+};
+
+function clampPercentageValue(value: number): number {
+  return Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 0;
 }
 
-function ProgressBar({ value, className }: { value: number; className?: string }) {
-  const width = clampPercentage(value);
+function StatusChip({
+  percentage,
+  className,
+}: {
+  percentage: number | null;
+  className?: string;
+}) {
+  const tone = getAttendanceTone(percentage);
+  if (tone === "none") return null;
 
   return (
-    <div
-      className={`h-1 w-[calc(100%-14px)] overflow-hidden rounded-full bg-elevated ${className ?? ""}`}
-      role="progressbar"
-      aria-valuenow={Math.round(width)}
-      aria-valuemin={0}
-      aria-valuemax={100}
+    <span
+      className={cn(
+        "inline-flex items-center rounded-md border px-1.5 py-px text-[10px] font-semibold uppercase tracking-[0.06em]",
+        className
+      )}
+      style={STATUS_CHIP_STYLES[tone]}
     >
-      <div
-        className="h-full rounded-full bg-accent transition-[width] duration-300"
-        style={{ width: `${width}%` }}
-      />
-    </div>
+      {getAttendanceStatusLabel(percentage)}
+    </span>
   );
 }
 
-function OverallRing({ percentage }: { percentage: number }) {
-  const value = clampPercentage(percentage);
+function OverallRing({ percentage }: { percentage: number | null }) {
+  const value = clampPercentageValue(percentage ?? 0);
   const dash = (RING_CIRCUMFERENCE * value) / 100;
+  const fillColor = getAttendanceColor(percentage);
+  const textColor = getAttendanceTextColor(percentage);
 
   return (
     <div className="flex shrink-0 flex-col items-center">
@@ -64,12 +99,16 @@ function OverallRing({ percentage }: { percentage: number }) {
             strokeWidth="9"
             strokeLinecap="round"
             strokeDasharray={`${dash} ${RING_CIRCUMFERENCE}`}
-            className="stroke-accent transition-[stroke-dasharray] duration-500"
+            style={{ stroke: fillColor }}
+            className="transition-[stroke-dasharray,stroke] duration-500"
           />
         </svg>
 
-        <p className="text-[27px] font-semibold leading-none tracking-tight tabular-nums text-accent">
-          {Math.round(value)}%
+        <p
+          className="text-[27px] font-semibold leading-none tracking-tight tabular-nums"
+          style={{ color: textColor }}
+        >
+          {percentage === null ? "—" : `${Math.round(value)}%`}
         </p>
       </div>
 
@@ -78,15 +117,15 @@ function OverallRing({ percentage }: { percentage: number }) {
         <br />
         Attendance
       </p>
+
+      <StatusChip percentage={percentage} className="mt-1.5" />
     </div>
   );
 }
 
 export function AttendanceSummary({ subjects, records }: AttendanceSummaryProps) {
-  const { preferences } = useApp();
   const overall = summarizeOverall(records);
   const subjectSummaries = summarizeBySubject(subjects, records);
-  const overallPercentage = Math.round(overall.percentage ?? 0);
 
   const stats = [
     {
@@ -119,15 +158,8 @@ export function AttendanceSummary({ subjects, records }: AttendanceSummaryProps)
       </h2>
 
       <Card className="relative overflow-hidden px-4 py-5 sm:px-5">
-        {preferences.theme === "spiderman" ? (
-          <SpiderWeb
-            className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 text-accent"
-            style={{ opacity: 0.06 }}
-          />
-        ) : null}
-
         <div className="relative flex flex-col items-center gap-4 sm:flex-row sm:gap-5">
-          <OverallRing percentage={overallPercentage} />
+          <OverallRing percentage={overall.percentage} />
 
           <div className="hidden w-px self-stretch bg-border sm:block" />
 
@@ -150,32 +182,91 @@ export function AttendanceSummary({ subjects, records }: AttendanceSummaryProps)
             })}
           </div>
         </div>
+
+        <p className="relative mt-4 border-t border-border pt-3 text-[11px] leading-relaxed text-muted">
+          Eligibility is assessed course by course: 75% and above is safe, 65–74.99% is at
+          risk and below 65% is critical. Overall attendance is informational only.
+        </p>
       </Card>
 
       {subjects.length > 0 ? (
         <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
-          {subjectSummaries.map((summary) => (
-            <div
-              key={summary.subjectId}
-              className="rounded-xl border border-border bg-card px-3.5 py-2.5"
-            >
-              <div className="flex items-center gap-2.5">
-                <BookOpen className="h-4 w-4 shrink-0 text-accent" strokeWidth={2} />
-                <p className="truncate text-[13px] font-semibold tracking-tight text-foreground">
-                  {summary.subjectName}
-                </p>
-                <p className="ml-auto shrink-0 text-[13px] font-semibold tabular-nums text-accent">
-                  {formatPercentage(summary.percentage)}
-                </p>
+          {subjectSummaries.map((summary) => {
+            const fillColor = getAttendanceColor(summary.percentage);
+            const textColor = getAttendanceTextColor(summary.percentage);
+            const tone = getAttendanceTone(summary.percentage);
+            const safeBunks = calculateSafeBunks(summary.attended, summary.total);
+            const recoveryClasses = calculateRecoveryClasses(summary.attended, summary.total);
+            const showRecovery = tone === "warning" || tone === "critical";
+            const showStatusRow = tone !== "none" || recoveryClasses > 0;
+
+            return (
+              <div
+                key={summary.subjectId}
+                className="rounded-xl border border-border bg-card px-3.5 py-2.5"
+              >
+                <div className="flex items-center gap-2.5">
+                  <BookOpen className="h-4 w-4 shrink-0 text-accent" strokeWidth={2} />
+                  <p className="truncate text-[13px] font-semibold tracking-tight text-foreground">
+                    {summary.subjectName}
+                  </p>
+                  <p
+                    className="ml-auto shrink-0 text-[13px] font-semibold tabular-nums"
+                    style={{ color: textColor }}
+                  >
+                    {summary.percentage === null ? "—" : `${Math.round(summary.percentage)}%`}
+                  </p>
+                </div>
+
+                <div
+                  className="mt-2 h-1 w-full overflow-hidden rounded-full bg-elevated"
+                  role="progressbar"
+                  aria-valuenow={Math.round(clampPercentageValue(summary.percentage ?? 0))}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-label={`${summary.subjectName} attendance`}
+                >
+                  <div
+                    className="h-full rounded-full transition-[width,background-color] duration-300"
+                    style={{
+                      width: `${clampPercentageValue(summary.percentage ?? 0)}%`,
+                      backgroundColor: fillColor,
+                    }}
+                  />
+                </div>
+
+                <div className="mt-1.5 flex items-center justify-between gap-2">
+                  <p className="truncate text-[11px] leading-tight text-muted">
+                    Attended {summary.attended} · Total {summary.total}
+                  </p>
+                  <span
+                    className="shrink-0 rounded-md border px-1.5 py-px text-[10.5px] font-semibold tabular-nums"
+                    style={{
+                      color: textColor,
+                      borderColor: textColor,
+                      backgroundColor: `color-mix(in srgb, ${textColor} 14%, transparent)`,
+                    }}
+                  >
+                    Safe {safeBunks}
+                  </span>
+                </div>
+
+                {showStatusRow ? (
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                    <StatusChip percentage={summary.percentage} />
+                    {showRecovery && recoveryClasses > 0 ? (
+                      <span
+                        className="text-[10.5px] font-medium leading-tight"
+                        style={{ color: textColor }}
+                      >
+                        Need {recoveryClasses} classes
+                      </span>
+                    ) : null}
+                  </div>
+                ) : null}
               </div>
-
-              <ProgressBar value={summary.percentage ?? 0} className="mt-2" />
-
-              <p className="mt-1.5 text-[11px] leading-tight text-muted">
-                Attended {summary.attended} · Total {summary.total}
-              </p>
-            </div>
-          ))}
+            );
+          })}
         </div>
       ) : null}
     </section>

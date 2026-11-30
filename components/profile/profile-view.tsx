@@ -3,7 +3,6 @@
 import { Check, Info, LogOut, Mail, Pencil, X } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 
-import { SpiderWeb } from "@/components/brand/spider-web";
 import { DataBackup } from "@/components/profile/data-backup";
 import { ThemeSection } from "@/components/profile/theme-section";
 import { Button } from "@/components/ui/button";
@@ -20,7 +19,6 @@ export function ProfileView() {
     student,
     profileLoading,
     profileError,
-    preferences,
     syncMetadata,
     updateStudent,
     refreshProfile,
@@ -117,13 +115,6 @@ export function ProfileView() {
   return (
     <div className="mx-auto w-full max-w-xl space-y-4">
       <Card className="relative overflow-hidden p-4">
-        {preferences.theme === "spiderman" ? (
-          <SpiderWeb
-            className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 text-accent"
-            style={{ opacity: 0.08 }}
-          />
-        ) : null}
-
         {profileLoading && !student ? (
           <div className="relative flex items-center gap-3 py-1">
             <div className="h-11 w-11 shrink-0 animate-pulse rounded-full bg-elevated" />

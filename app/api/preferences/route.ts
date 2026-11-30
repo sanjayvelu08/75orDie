@@ -4,7 +4,7 @@ import { bumpStudentSyncState } from "@/lib/app-data-server";
 import prisma from "@/lib/prisma-client";
 import { verifySameOrigin } from "@/lib/request-security";
 import { getAuthenticatedContext } from "@/lib/server-session";
-import { normalizeThemePreference } from "@/lib/theme";
+import { DEFAULT_THEME, normalizeThemePreference } from "@/lib/theme";
 import { preferencesUpdateSchema } from "@/lib/validation/app";
 
 export async function GET() {
@@ -22,7 +22,7 @@ export async function GET() {
     return NextResponse.json(
       {
         preferences: {
-          theme: normalizeThemePreference(prefs?.theme, "dark"),
+          theme: normalizeThemePreference(prefs?.theme, DEFAULT_THEME),
         },
       },
       { headers: { "Cache-Control": "no-store" } }
@@ -84,7 +84,7 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json(
       {
         preferences: {
-          theme: normalizeThemePreference(outcome.updated.theme, "dark"),
+          theme: normalizeThemePreference(outcome.updated.theme, DEFAULT_THEME),
         },
         syncVersion: outcome.syncVersion,
       },

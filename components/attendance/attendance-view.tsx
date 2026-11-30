@@ -118,6 +118,11 @@ export function AttendanceView({ initialDate }: AttendanceViewProps) {
             Add subjects from the timetable to start marking attendance.
           </p>
         )}
+
+        <p className="text-[11px] leading-relaxed text-muted">
+          Mentor periods are marked <span className="font-medium text-foreground">No class</span> and
+          are excluded from every attendance calculation.
+        </p>
       </section>
 
       {periods.length > 0 ? (

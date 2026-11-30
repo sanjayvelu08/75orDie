@@ -1,5 +1,6 @@
 import type { AppData } from "@/types";
 import { APP_DATA_VERSION } from "@/lib/constants";
+import { DEFAULT_THEME } from "@/lib/theme";
 
 export const STORAGE_KEY = "75ordie.app-data.v1";
 export const MIGRATION_SNAPSHOT_KEY = "75ordie.app-data.v1.pre-migration-snapshot";
@@ -19,7 +20,7 @@ export function createEmptyAppData(): AppData {
     timetable: { assignments: {}, saved: null, savedAt: null },
     attendance: [],
     notifications: [],
-    preferences: { theme: "dark" },
+    preferences: { theme: DEFAULT_THEME },
   };
 }
 

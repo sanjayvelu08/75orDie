@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { MAX_PERIODS_PER_DAY } from "@/lib/constants";
 import { isValidDateKey } from "@/lib/date";
-import { normalizeThemePreference } from "@/lib/theme";
+import { DEFAULT_THEME, normalizeThemePreference } from "@/lib/theme";
 import type { AttendanceStatus, ThemePreference } from "@/types";
 
 const TIMETABLE_KEY = /^(Mon|Tue|Wed|Thu|Fri)-P[1-8]$/;
@@ -198,6 +198,8 @@ export function normalizeBackup(input: BackupDataInput): NormalizedBackup {
     savedAt: input.timetable?.savedAt ?? null,
     attendance: Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date)),
     notifications,
-    theme: input.preferences ? normalizeThemePreference(input.preferences.theme, "dark") : null,
+    theme: input.preferences
+      ? normalizeThemePreference(input.preferences.theme, DEFAULT_THEME)
+      : null,
   };
 }

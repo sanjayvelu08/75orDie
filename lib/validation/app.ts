@@ -86,7 +86,7 @@ export const notificationCreateSchema = z.object({
 });
 
 export const preferencesUpdateSchema = z.object({
-  theme: z.enum(["dark", "spiderman", "system"]),
+  theme: z.enum(["emerald", "dark", "system"]),
 });
 
 export const MAX_PERIODS_LIMIT = MAX_PERIODS_PER_DAY;

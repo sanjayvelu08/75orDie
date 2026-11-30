@@ -19,8 +19,8 @@ export const MAX_PERIODS_PER_DAY = PERIODS.length;
 export const DAY_START_HOUR = 17; // 5 PM reminder check
 
 export const THEME_OPTIONS = [
+  { value: "emerald", label: "Emerald Noir" },
   { value: "dark", label: "Dark" },
-  { value: "spiderman", label: "Spider-Man" },
   { value: "system", label: "System" },
 ] as const;
 

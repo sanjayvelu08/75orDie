@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { MAX_PERIODS_PER_DAY, PERIODS, WEEKDAYS } from "@/lib/constants";
 import { isValidDateKey } from "@/lib/date";
-import { normalizeThemePreference } from "@/lib/theme";
+import { DEFAULT_THEME, normalizeThemePreference } from "@/lib/theme";
 import type { AttendanceStatus, ThemePreference, Weekday } from "@/types";
 
 const VALID_WEEKDAYS = new Set<string>(WEEKDAYS.map((d) => d.id));
@@ -283,7 +283,7 @@ export function normalizeLocalPayload(
         }
       : null;
 
-  const theme = normalizeThemePreference(parsed.preferences?.theme, "dark");
+  const theme = normalizeThemePreference(parsed.preferences?.theme, DEFAULT_THEME);
 
   return {
     version: parsed.version ?? 1,
@@ -325,6 +325,6 @@ export function hasMeaningfulLocalData(data: NormalizedLocalPayload): boolean {
     s.draftTimetableCellsCount > 0 ||
     s.attendanceDaysCount > 0 ||
     s.notificationsCount > 0 ||
-    s.theme !== "dark"
+    s.theme !== DEFAULT_THEME
   );
 }

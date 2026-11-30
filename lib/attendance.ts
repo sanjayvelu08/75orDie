@@ -6,6 +6,7 @@ import type {
   Subject,
   SubjectAttendanceSummary,
 } from "@/types";
+import { summarizeStatuses } from "@/lib/attendance-metrics";
 import { MAX_PERIODS_PER_DAY } from "@/lib/constants";
 import { isFutureDateKey } from "@/lib/date";
 
@@ -24,26 +25,14 @@ export function getDayState(record: AttendanceRecord | undefined, dateKey: strin
   return isDayComplete(record) ? "complete" : "incomplete";
 }
 
-function percentage(attended: number, total: number): number | null {
-  if (total <= 0) return null;
-  return (attended / total) * 100;
-}
-
+/**
+ * Overall attendance = total attended / total conducted (weighted by classes),
+ * never an average of subject percentages.
+ */
 export function summarizeOverall(records: AttendanceRecord[]): OverallAttendanceSummary {
-  let attended = 0;
-  let absent = 0;
-  let noClass = 0;
-
-  for (const record of records) {
-    for (const period of record.periods) {
-      if (period.status === "present") attended += 1;
-      else if (period.status === "absent") absent += 1;
-      else if (period.status === "no-class") noClass += 1;
-    }
-  }
-
-  const total = attended + absent;
-  return { attended, absent, noClass, total, percentage: percentage(attended, total) };
+  return summarizeStatuses(
+    records.flatMap((record) => record.periods.map((period) => period.status))
+  );
 }
 
 export function summarizeBySubject(
@@ -51,28 +40,18 @@ export function summarizeBySubject(
   records: AttendanceRecord[]
 ): SubjectAttendanceSummary[] {
   return subjects.map((subject) => {
-    let attended = 0;
-    let absent = 0;
-    let noClass = 0;
+    const counts = summarizeStatuses(
+      records.flatMap((record) =>
+        record.periods
+          .filter((period) => period.subjectId === subject.id)
+          .map((period) => period.status)
+      )
+    );
 
-    for (const record of records) {
-      for (const period of record.periods) {
-        if (period.subjectId !== subject.id) continue;
-        if (period.status === "present") attended += 1;
-        else if (period.status === "absent") absent += 1;
-        else if (period.status === "no-class") noClass += 1;
-      }
-    }
-
-    const total = attended + absent;
     return {
       subjectId: subject.id,
       subjectName: subject.name,
-      attended,
-      absent,
-      noClass,
-      total,
-      percentage: percentage(attended, total),
+      ...counts,
     };
   });
 }

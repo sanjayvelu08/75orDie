@@ -6,7 +6,6 @@ import { useEffect, useState, type ReactNode } from "react";
 import { AppHeader } from "@/components/layout/header";
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { SyncConflictBanner } from "@/components/layout/sync-status";
-import { ThemeDecor } from "@/components/layout/theme-decor";
 import { LocalMigrationPrompt } from "@/components/migration/local-migration-prompt";
 import { Onboarding } from "@/components/onboarding/onboarding";
 import { Button } from "@/components/ui/button";
@@ -32,12 +31,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
   }, [dataLoaded, dataError, dataLoading]);
 
   if (pathname === "/reset-password") {
-    return (
-      <div className="relative">
-        <ThemeDecor />
-        <div className="relative z-10">{children}</div>
-      </div>
-    );
+    return <>{children}</>;
   }
 
   if (!ready || status === "loading") {
@@ -49,21 +43,13 @@ export function AppFrame({ children }: { children: ReactNode }) {
   }
 
   if (status !== "authenticated") {
-    return (
-      <div className="relative">
-        <ThemeDecor />
-        <div className="relative z-10">
-          <Onboarding />
-        </div>
-      </div>
-    );
+    return <Onboarding />;
   }
 
   if (!dataLoaded) {
     if ((dataError && !dataLoading) || slowLoad) {
       return (
         <div className="relative flex min-h-dvh items-center justify-center px-5">
-          <ThemeDecor />
           <Card className="relative z-10 w-full max-w-sm space-y-3 p-5 text-center">
             <h1 className="text-sm font-semibold text-foreground">
               Unable to load your data
@@ -89,7 +75,6 @@ export function AppFrame({ children }: { children: ReactNode }) {
 
   return (
     <div className="relative min-h-dvh">
-      <ThemeDecor />
       <AppHeader />
       <main className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-28 pt-5 sm:px-6 sm:pt-6">
         <SyncConflictBanner />

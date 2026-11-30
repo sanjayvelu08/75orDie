@@ -24,7 +24,7 @@ import {
   type SyncConflictInfo,
   type SyncMetadata,
 } from "@/lib/sync-types";
-import { normalizeThemePreference, SPIDERMAN_CLASS } from "@/lib/theme";
+import { DEFAULT_THEME, EMERALD_CLASS, normalizeThemePreference } from "@/lib/theme";
 import { createId } from "@/lib/utils";
 import { profileUpdateSchema } from "@/lib/validation/profile";
 import type {
@@ -51,18 +51,18 @@ function cacheThemeOnly(theme: ThemePreference): void {
 }
 
 function readCachedTheme(): ThemePreference {
-  if (typeof window === "undefined") return "dark";
+  if (typeof window === "undefined") return DEFAULT_THEME;
   try {
     const cached = window.localStorage.getItem(THEME_CACHE_KEY);
-    if (cached) return normalizeThemePreference(cached, "dark");
+    if (cached) return normalizeThemePreference(cached, DEFAULT_THEME);
   } catch {
     // ignore
   }
-  return "dark";
+  return DEFAULT_THEME;
 }
 
 function normalizeServerData(payloadData: AppData): { data: AppData; theme: ThemePreference } {
-  const normalizedTheme = normalizeThemePreference(payloadData.preferences?.theme, "dark");
+  const normalizedTheme = normalizeThemePreference(payloadData.preferences?.theme, DEFAULT_THEME);
   return {
     theme: normalizedTheme,
     data: {
@@ -612,14 +612,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const apply = () => {
-      const preference = normalizeThemePreference(data.preferences.theme, "dark");
-      const spiderman = preference === "spiderman";
+      const preference = normalizeThemePreference(data.preferences.theme);
+      const emerald = preference === EMERALD_CLASS;
       const isSystem = preference === "system";
-      const usesDarkPalette = spiderman || (isSystem ? media.matches : preference === "dark");
+      const usesDarkPalette = emerald || (isSystem ? media.matches : preference === "dark");
 
       const root = document.documentElement;
-      root.classList.toggle(SPIDERMAN_CLASS, spiderman);
-      root.classList.toggle("dark", !spiderman && usesDarkPalette);
+      root.classList.toggle(EMERALD_CLASS, emerald);
+      root.classList.toggle("dark", usesDarkPalette);
       root.classList.toggle("system", isSystem);
       root.style.colorScheme = usesDarkPalette ? "dark" : "light";
     };
@@ -1885,7 +1885,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const setTheme = useCallback(
     (theme: ThemePreference) => {
-      const normalized = normalizeThemePreference(theme, "dark");
+      const normalized = normalizeThemePreference(theme);
       const previousTheme = latestDataRef.current.preferences.theme;
       const myGen = ++preferencesGenRef.current;
 

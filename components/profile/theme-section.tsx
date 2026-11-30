@@ -1,9 +1,8 @@
 "use client";
 
-import { Monitor, Moon } from "lucide-react";
+import { Gem, Monitor, Moon } from "lucide-react";
 import type { ComponentType } from "react";
 
-import { SpiderIcon } from "@/components/brand/spider-web";
 import { Card } from "@/components/ui/card";
 import { useApp } from "@/hooks/use-app";
 import { cn } from "@/lib/utils";
@@ -14,8 +13,8 @@ const options: {
   label: string;
   icon: ComponentType<{ className?: string; strokeWidth?: number }>;
 }[] = [
+  { value: "emerald", label: "Emerald Noir", icon: Gem },
   { value: "dark", label: "Dark", icon: Moon },
-  { value: "spiderman", label: "Spider-Man", icon: SpiderIcon },
   { value: "system", label: "System", icon: Monitor },
 ];
 
@@ -44,7 +43,7 @@ export function ThemeSection() {
               )}
             >
               <Icon className="h-[17px] w-[17px]" strokeWidth={active ? 2.1 : 1.8} />
-              <span className="truncate">{option.label}</span>
+              <span className="w-full truncate text-center">{option.label}</span>
             </button>
           );
         })}

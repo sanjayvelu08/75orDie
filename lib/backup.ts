@@ -11,7 +11,7 @@ import type {
 import { APP_DATA_VERSION, APP_VERSION } from "@/lib/constants";
 import { isValidDateKey, toDateKey } from "@/lib/date";
 import { createEmptyAppData } from "@/lib/storage";
-import { normalizeThemePreference } from "@/lib/theme";
+import { DEFAULT_THEME, normalizeThemePreference } from "@/lib/theme";
 
 const STATUSES: AttendanceStatus[] = ["present", "absent", "no-class"];
 
@@ -214,7 +214,7 @@ export function parseBackup(raw: string): AppData {
   const attendance = (source.attendance as unknown[] | undefined)?.map(readRecord) ?? [];
 
   const preferences = isPlainObject(source.preferences) ? source.preferences : {};
-  const theme = normalizeThemePreference(preferences.theme, "dark");
+  const theme = normalizeThemePreference(preferences.theme, DEFAULT_THEME);
 
   return {
     ...createEmptyAppData(),
