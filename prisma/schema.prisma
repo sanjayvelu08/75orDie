@@ -1,0 +1,238 @@
+// Prisma schema for 75orDie Neon PostgreSQL integration
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Better Auth models
+
+model User {
+  id            String   @id @default(cuid())
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  sessions Session[]
+  accounts Account[]
+  student  Student?
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model RateLimit {
+  id          String @id @default(cuid())
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rate_limit")
+}
+
+// Legacy session table fixed so existing schema & routes type-check without casts
+model SessionToken {
+  id        String   @id @default(cuid())
+  token     String   @unique @default(cuid())
+  studentId String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId])
+}
+
+// Application domain models
+
+model Student {
+  id               String    @id @default(cuid())
+  userId           String?   @unique
+  name             String    @default("")
+  department       String    @default("")
+  timetableSavedAt DateTime?
+  syncVersion      Int       @default(1)
+  profileVersion   Int       @default(1)
+  timetableVersion Int       @default(1)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  user            User?              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionTokens   SessionToken[]
+  subjects        Subject[]
+  records         AttendanceRecord[]
+  preferences     UserPreferences?
+  timetableCells  TimetableCell[]
+  notifications   Notification[]
+  localMigrations LocalMigration[]
+
+  @@index([id])
+}
+
+model Subject {
+  id        String   @id @default(cuid())
+  studentId String
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  student             Student            @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  periods             PeriodAttendance[]
+  savedTimetableCells TimetableCell[]    @relation("TimetableSavedSubject")
+  draftTimetableCells TimetableCell[]    @relation("TimetableDraftSubject")
+
+  @@index([studentId])
+}
+
+model TimetableCell {
+  id             String   @id @default(cuid())
+  studentId      String
+  day            String   // e.g. "Mon", "Tue", "Wed", "Thu", "Fri"
+  period         Int      // 1-8
+  subjectId      String?
+  draftSubjectId String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now()) @updatedAt
+
+  student      Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  subject      Subject? @relation("TimetableSavedSubject", fields: [subjectId], references: [id], onDelete: SetNull)
+  draftSubject Subject? @relation("TimetableDraftSubject", fields: [draftSubjectId], references: [id], onDelete: SetNull)
+
+  @@unique([studentId, day, period])
+  @@index([studentId])
+  @@index([subjectId])
+  @@index([draftSubjectId])
+}
+
+model AttendanceRecord {
+  id        String   @id @default(cuid())
+  studentId String
+  date      DateTime
+  dateKey   String   @default("") // Canonical local YYYY-MM-DD key
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  student Student            @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  periods PeriodAttendance[]
+
+  @@unique([studentId, date])
+  @@unique([studentId, dateKey])
+  @@index([studentId])
+}
+
+model PeriodAttendance {
+  id              String   @id @default(cuid())
+  recordId        String
+  subjectId       String?
+  // Snapshot so history survives a subject rename or delete.
+  subjectName     String
+  position        Int
+  status          String?  // "present" | "absent" | "no-class" | null
+  clientRequestId String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @default(now()) @updatedAt
+
+  record  AttendanceRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  subject Subject?         @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+
+  @@unique([recordId, clientRequestId])
+  @@index([recordId])
+  @@index([subjectId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  studentId String
+  kind      String   @default("info") // "reminder" | "info"
+  title     String
+  message   String
+  dateKey   String?  // e.g. day-reminder:2026-11-28 (dedupe key)
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, dateKey])
+  @@index([studentId])
+}
+
+model UserPreferences {
+  id              String   @id @default(cuid())
+  studentId       String   @unique
+  theme           String   @default("dark")
+  themeCustomized Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @default(now()) @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+}
+
+model LocalMigration {
+  id         String   @id @default(cuid())
+  studentId  String
+  sourceHash String
+  summary    Json?
+  snapshot   Json?
+  importedAt DateTime @default(now())
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, sourceHash])
+  @@index([studentId])
+}

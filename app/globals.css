@@ -1,0 +1,190 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #ffffff;
+  --nav: #ffffff;
+  --card: #f7f7f7;
+  --elevated: #ffffff;
+  --foreground: #202123;
+  --muted: #6b7280;
+  --accent: #168fa3;
+  --accent-foreground: #ffffff;
+  --border: #e7e7ea;
+  --danger: #dc2626;
+  --success: #15803d;
+  --logo-check: #ffffff;
+}
+
+html.dark {
+  --background: #000000;
+  --nav: #080808;
+  --card: #111111;
+  --elevated: #181818;
+  --foreground: #ffffff;
+  --muted: #a0a0a0;
+  --accent: #62d9e8;
+  --accent-foreground: #000000;
+  --border: #292929;
+  --danger: #ff5252;
+  --success: #35d07f;
+  --logo-check: #000000;
+}
+
+/* Spider-Man: red, black and white only. */
+html.spiderman {
+  --background: #030303;
+  --nav: #080607;
+  --card: #120f10;
+  --elevated: #1b1617;
+  --foreground: #ffffff;
+  --muted: #a49c9d;
+  --accent: #e62429;
+  --accent-foreground: #ffffff;
+  --border: #332225;
+  --danger: #ff5f5f;
+  --success: #ffffff;
+  --logo-check: #ffffff;
+}
+
+html.spiderman body {
+  background-image:
+    radial-gradient(900px 480px at 50% -8%, rgba(230, 36, 41, 0.13), transparent 72%),
+    radial-gradient(640px 340px at 100% 100%, rgba(230, 36, 41, 0.06), transparent 70%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+html.spiderman ::selection {
+  background-color: rgba(230, 36, 41, 0.32);
+}
+
+/* System theme forces the original blue accent for the (75) wordmark, independent of OS light/dark. */
+html.system {
+  --accent: #62d9e8;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-nav: var(--nav);
+  --color-card: var(--card);
+  --color-elevated: var(--elevated);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --font-sans: "Inter", "Segoe UI Variable Text", "Segoe UI", ui-sans-serif, system-ui,
+    -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    background-color: var(--background);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    letter-spacing: -0.011em;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 160ms ease-out both;
+}
+
+.animate-rise {
+  animation: rise 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-scale-in {
+  animation: scale-in 140ms ease-out both;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.thin-scrollbar::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+
+.thin-scrollbar::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background-color: var(--border);
+}
+
+::selection {
+  background-color: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* Bottom navigation: glow the active icon instead of boxing it. */
+.nav-icon-active {
+  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--accent) 55%, transparent));
+}
